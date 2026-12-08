@@ -157,3 +157,20 @@ Back-office des catégories et des tags, messages de validation en français, pa
 ![Barre de navigation d'un utilisateur connecté, avec le message « Vous êtes connecté. »](screenshots/s11-connexion.png)
 
 ![Page 403 quand un auteur ouvre la modification de l'article d'un autre auteur](screenshots/s11-interdit.png)
+
+## Comparaison avec le starter kit Livewire
+
+| Critère | Mini-CMS (authentification manuelle) | Starter kit Livewire |
+|---|---|---|
+| Routes d'authentification | Écrites à la main dans `routes/web.php` (`register`, `login`, `logout`). | Déclarées par Fortify dans `vendor` : `/login` n'apparaît pas avec `route:list --except-vendor`. |
+| Inscription | `app/Http/Controllers/Auth/RegisterController.php` (`create`, `store`) et son formulaire Blade. | Page Livewire du kit, avec vérification de l'e-mail. |
+| Connexion | `app/Http/Controllers/Auth/LoginController.php` (`store`) : `Auth::attempt` puis régénération de la session. | Page Livewire/Fortify, session régénérée par le paquet. |
+| Déconnexion | `app/Http/Controllers/Auth/LoginController.php` (`destroy`) : `invalidate()` et `regenerateToken()`. | Déconnexion Fortify, mêmes protections de session. |
+| Limitation des tentatives | Absente : aucun `RateLimiter` dans `routes/web.php` ni dans `app/Providers/AppServiceProvider.php`. | Assurée par Fortify (`RateLimiter`). |
+| Mot de passe oublié | Absent : aucune route correspondante dans `routes/web.php`. | Pages et e-mails fournis par Fortify. |
+| Vérification de l'e-mail | Absente : `app/Models/User.php` n'implémente pas `MustVerifyEmail`. | Fournie (`MustVerifyEmail`, lien signé). |
+| Double authentification | Absente : aucun code 2FA dans `app/Http/Controllers/Auth/LoginController.php`. | Fournie par Fortify (2FA et codes de récupération). |
+| Rôles et autorisations | Écrits à la main dans `app/Models/User.php` (`role`, `isAdmin()`), `app/Providers/AppServiceProvider.php` (Gates), `app/Policies/PostPolicy.php` et `app/Http/Middleware/EnsureUserIsAdmin.php`. | Non fournis : Fortify ne gère que l'authentification. |
+| Tests | Pest : `tests/Feature/AuthTest.php`, `AuthorizationTest.php`, `AdminAccessTest.php` et `PostVisibilityTest.php`. | Tests d'authentification du kit ; autorisations à tester soi-même. |
+
+Ce que je garderais du kit dans un vrai projet : la vérification de l'e-mail et le mot de passe oublié, car ce sont des mécanismes longs à écrire et faciles à rater, et une erreur peut laisser quelqu'un prendre le contrôle d'un compte.
