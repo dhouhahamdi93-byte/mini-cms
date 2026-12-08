@@ -1,101 +1,140 @@
 # Mini-CMS
 
-Projet fil rouge de l'Atelier Framework Côté Serveur (Laravel 13, PHP 8.3+), 3e année MDW, ISET Sidi Bouzid.
+## Description
+
+Mini-CMS est le projet fil rouge de l'Atelier Framework Côté Serveur (Laravel 13, PHP 8.3+), 3e année MDW, ISET Sidi Bouzid.
 
 **Auteur :** Dhouha Hamdi
 **Groupe :** MDW33
 
-Mini-CMS évoluera au fil du semestre vers une petite plateforme de publication : pages publiques, back-office authentifié, API JSON et tests Pest. Chaque session se termine par un tag Git (`lab-01`, `lab-01b`, puis un tag par session).
+C'est une petite plateforme de publication : des pages publiques, un back-office authentifié pour écrire des articles, et une API JSON protégée par des jetons. Le projet est construit session après session ; chaque étape est marquée par un tag Git.
 
-### État actuel (tag lab-08)
+## Fonctionnalités
 
-- `GET /api/categories` et `GET /api/categories/{category}`, avec le nombre d'articles publiés de chaque catégorie.
-- `GET /api/posts?category=<slug>&tag=<slug>` : filtres par catégorie et par tag, comparaison exacte, slug inconnu refusé (422).
-- `POST /api/login` renvoie un jeton Sanctum ; `POST /api/logout` le révoque.
-- `POST`, `PUT/PATCH` et `DELETE /api/posts` protégés par `auth:sanctum`, avec les mêmes Form Requests et la même `PostPolicy` que le site (401, 403 et 422 en JSON).
-- Tests Pest `ApiReadTest` et `ApiWriteTest`.
-
-## Routes disponibles
-
-| Méthode | URI | Nom | Action |
-|---|---|---|---|
-| GET | `/` | `home` | `PageController@home` |
-| GET | `/a-propos` | `about` | `PageController@about` |
-| GET | `/heure` | `time` | `PageController@time` |
-| GET | `/posts` | `posts.index` | `PostController@index` |
-| GET | `/posts/archive/{year}` | `posts.archive` | `PostController@archive` |
-| GET | `/posts/categorie/{category:slug}` | `posts.category` | `PostController@byCategory` |
-| GET | `/posts/tag/{tag:slug}` | `posts.tag` | `PostController@byTag` |
-| GET | `/posts/create` | `posts.create` | `PostController@create` |
-| POST | `/posts` | `posts.store` | `PostController@store` |
-| GET | `/posts/{post}` | `posts.show` | `PostController@show` |
-| GET | `/posts/{post}/edit` | `posts.edit` | `PostController@edit` |
-| PUT | `/posts/{post}` | `posts.update` | `PostController@update` |
-| DELETE | `/posts/{post}` | `posts.destroy` | `PostController@destroy` |
-| PATCH | `/posts/{post}/publication` | `posts.publication` | `PostController@togglePublication` |
-| GET | `/admin/categories` | `admin.categories.index` | `CategoryController@index` |
-| GET | `/admin/categories/create` | `admin.categories.create` | `CategoryController@create` |
-| POST | `/admin/categories` | `admin.categories.store` | `CategoryController@store` |
-| GET | `/admin/categories/{category}/edit` | `admin.categories.edit` | `CategoryController@edit` |
-| PUT | `/admin/categories/{category}` | `admin.categories.update` | `CategoryController@update` |
-| DELETE | `/admin/categories/{category}` | `admin.categories.destroy` | `CategoryController@destroy` |
-| GET | `/admin/tags` | `admin.tags.index` | `TagController@index` |
-| GET | `/admin/tags/create` | `admin.tags.create` | `TagController@create` |
-| POST | `/admin/tags` | `admin.tags.store` | `TagController@store` |
-| GET | `/admin/tags/{tag}/edit` | `admin.tags.edit` | `TagController@edit` |
-| PUT | `/admin/tags/{tag}` | `admin.tags.update` | `TagController@update` |
-| DELETE | `/admin/tags/{tag}` | `admin.tags.destroy` | `TagController@destroy` |
-| GET | `/inscription` | `register` | `Auth\RegisterController@create` |
-| POST | `/inscription` | `register.store` | `Auth\RegisterController@store` |
-| GET | `/connexion` | `login` | `Auth\LoginController@create` |
-| POST | `/connexion` | `login.store` | `Auth\LoginController@store` |
-| POST | `/deconnexion` | `logout` | `Auth\LoginController@destroy` |
-| GET | `/api/posts` | `api.posts.index` | `Api\PostController@index` |
-| GET | `/api/posts/{post}` | `api.posts.show` | `Api\PostController@show` |
-| GET | `/api/categories` | `api.categories.index` | `Api\CategoryController@index` |
-| GET | `/api/categories/{category}` | `api.categories.show` | `Api\CategoryController@show` |
-| POST | `/api/login` | `api.login` | `Api\AuthController@login` |
-| POST | `/api/logout` | `api.logout` | `Api\AuthController@logout` |
-| POST | `/api/posts` | `api.posts.store` | `Api\PostController@store` |
-| PUT/PATCH | `/api/posts/{post}` | `api.posts.update` | `Api\PostController@update` |
-| DELETE | `/api/posts/{post}` | `api.posts.destroy` | `Api\PostController@destroy` |
-## Prérequis
-
-* PHP et Composer (PHP 8.3 ou plus depuis https://www.php.net/downloads, avec les extensions `curl`, `fileinfo`, `mbstring`, `openssl`, `pdo_sqlite`, `sqlite3` et `zip` activées dans `php.ini`, et Composer depuis https://getcomposer.org).
-* Node.js LTS et npm.
-* Git.
+- Pages publiques : accueil, à propos, heure du serveur.
+- Liste paginée des articles publiés, détail d'un article, archives par année, articles d'une catégorie et articles d'un tag.
+- Comptes : inscription, connexion, déconnexion (session et formulaire CSRF).
+- Deux rôles : `admin` et `author`. Un auteur ne peut modifier ou supprimer que ses propres articles ; un administrateur peut gérer tous les articles.
+- Un brouillon n'est visible que par son auteur et les administrateurs.
+- Back-office des catégories et des tags réservé aux administrateurs.
+- Messages de validation, pages 404 et 503 en français, dans le layout du site.
+- API JSON en lecture publique (articles, catégories, tags) et en écriture protégée par un jeton Sanctum.
+- Suite de tests Pest couvrant les pages, l'authentification, les autorisations et l'API.
 
 ## Installation
 
-### Bash (Git Bash, macOS, Linux)
+Prérequis :
+
+* PHP 8.3 ou plus, avec les extensions `curl`, `fileinfo`, `mbstring`, `openssl`, `pdo_sqlite`, `sqlite3` et `zip` activées dans `php.ini`.
+* Composer.
+* Node.js LTS et npm.
+* Git.
+
+La base de données par défaut est SQLite (`DB_CONNECTION=sqlite` dans `.env.example`). Si Artisan propose de créer `database/database.sqlite`, répondez oui.
+
+### Bash
 
 ```bash
 git clone https://github.com/dhouhahamdi93-byte/mini-cms.git
 cd mini-cms
 composer install
 npm install
+npm run build
 cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite
-php artisan migrate
+php artisan migrate:fresh --seed
+php artisan test
 composer run dev
 ```
 
-### PowerShell (Windows)
+### PowerShell
 
 ```powershell
 git clone https://github.com/dhouhahamdi93-byte/mini-cms.git
 cd mini-cms
 composer install
 npm install
+npm run build
 copy .env.example .env
 php artisan key:generate
-New-Item database\database.sqlite -ItemType File
-php artisan migrate
+php artisan migrate:fresh --seed
+php artisan test
 composer run dev
 ```
 
 Ouvrir ensuite http://localhost:8000 (adresse de l'application, différente de l'adresse de Vite sur le port 5173).
+
+`npm run build` est indispensable : sans le manifeste Vite, les pages échouent avec `Vite manifest not found`.
+
+## Comptes de test
+
+Le seeder crée un administrateur et deux auteurs. Tous les comptes ont le mot de passe `password`.
+
+| Rôle | E-mail | Mot de passe |
+|---|---|---|
+| Administrateur | `test@example.com` | `password` |
+| Auteur | e-mail généré aléatoirement | `password` |
+
+Pour retrouver l'e-mail d'un auteur :
+
+```bash
+php artisan tinker --execute="echo App\Models\User::where('role', 'author')->value('email');"
+```
+
+## API
+
+Toutes les réponses sont en JSON. Envoyez l'en-tête `Accept: application/json` avec `curl.exe` pour obtenir les erreurs en JSON.
+
+### Endpoints
+
+| Méthode | URI | Accès | Description |
+|---|---|---|---|
+| GET | `/api/posts` | Public | Articles publiés, paginés ; `?per_page=` de 1 à 50 (5 par défaut), filtres `?category=<slug>` et `?tag=<slug>`. |
+| GET | `/api/posts/{post}` | Public | Un article publié ; un brouillon renvoie 403 et un identifiant inconnu 404. |
+| GET | `/api/categories` | Public | Catégories triées par nom, avec `posts_count` (articles publiés). |
+| GET | `/api/categories/{category}` | Public | Une catégorie, avec `posts_count`. |
+| GET | `/api/tags` | Public | Tags triés par nom, avec `posts_count` (articles publiés). |
+| GET | `/api/tags/{tag}` | Public | Un tag, avec `posts_count`. |
+| POST | `/api/login` | Public | Renvoie un jeton Sanctum (`token`, `token_type`). |
+| POST | `/api/logout` | Jeton | Révoque le jeton courant (204, sans corps). |
+| GET | `/api/user` | Jeton | Compte associé au jeton. |
+| POST | `/api/posts` | Jeton | Crée un article appartenant au porteur du jeton. |
+| PUT/PATCH | `/api/posts/{post}` | Jeton + `PostPolicy` | Modifie un article ; l'auteur ne peut modifier que le sien. |
+| DELETE | `/api/posts/{post}` | Jeton + `PostPolicy` | Supprime un article ; l'auteur ne peut supprimer que le sien. |
+
+Les réponses passent par `PostResource`, `CategoryResource` et `TagResource` : ni e-mail ni rôle des auteurs, dates au format ISO 8601 et pagination `data` / `links` / `meta` pour la liste des articles.
+
+### Authentification par jeton
+
+Le groupe de routes `api` n'utilise ni session ni cookie. Un client présente donc un jeton à chaque requête :
+
+1. `POST /api/login` avec `email` et `password` renvoie un jeton `Bearer`.
+2. Envoyez ce jeton dans l'en-tête `Authorization: Bearer <jeton>` sur les routes protégées.
+3. `POST /api/logout` révoque le jeton courant, sans toucher aux autres jetons du compte.
+
+Un mot de passe faux renvoie 422 avec le message « Ces identifiants ne correspondent à aucun compte. » (message neutre, qui ne dit pas si l'e-mail existe).
+
+### Codes d'erreur
+
+| Code | Signification |
+|---|---|
+| 200 | Lecture réussie. |
+| 201 | Article créé ou jeton émis. |
+| 204 | Suppression ou déconnexion réussie, sans corps. |
+| 401 | Jeton absent, invalide ou révoqué (`Unauthenticated.`). |
+| 403 | Action interdite : brouillon demandé par un visiteur, ou article d'un autre auteur. |
+| 404 | Article, catégorie ou tag inconnu, en JSON. |
+| 422 | Validation échouée, avec les messages en français (`errors`). |
+
+### Exemple curl.exe
+
+Connexion, puis déconnexion avec le jeton obtenu (remplacez seulement `VOTRE_JETON` ; la déconnexion répond 204 et n'affiche aucun corps) :
+
+```bat
+curl.exe -X POST -H "Accept: application/json" -H "Content-Type: application/json" -d "{\"email\":\"test@example.com\",\"password\":\"password\"}" http://localhost:8000/api/login
+
+curl.exe -X POST -H "Accept: application/json" -H "Authorization: Bearer VOTRE_JETON" http://localhost:8000/api/logout
+```
 
 ## Captures d'écran
 
@@ -114,6 +153,7 @@ Ouvrir ensuite http://localhost:8000 (adresse de l'application, différente de l
 ### Page À propos
 
 ![Page À propos](screenshots/s02-a-propos.png)
+
 ### Accueil avec le layout
 
 ![Page d'accueil avec le layout](screenshots/s03-accueil.png)
@@ -125,34 +165,41 @@ Ouvrir ensuite http://localhost:8000 (adresse de l'application, différente de l
 ### Détail d'un article
 
 ![Détail d'un article](screenshots/s03-article.png)
+
 ### Session 04
 
 ![Liste des articles](screenshots/s04-articles.png)
+
 ### Session 05
 
 ![Liste paginée des articles](screenshots/s05-articles.png)
 
 ![Formulaire avec erreurs de validation](screenshots/s05-formulaire.png)
+
 ### Session 06
 
 ![Formulaire de modification prérempli](screenshots/s06-modification.png)
 
 ![Confirmation de suppression](screenshots/s06-suppression.png)
+
 ### Session 07
 
 ![Liste des articles avec leur catégorie, leur auteur et leurs tags](screenshots/s07-liste-relations.png)
 
 ![Page d'un article avec ses tags et les articles de la même catégorie](screenshots/s07-detail-tags.png)
+
 ### Session 08
 
 ![Formulaire de modification avec la catégorie et les tags](screenshots/s08-formulaire-relations.png)
 
 ![Page des articles d'une catégorie](screenshots/s08-page-categorie.png)
+
 ### Session 09
 
 ![Page d'un article avec le message flash « Article créé. »](screenshots/s09-message-flash.png)
 
 ![Page Article introuvable pour un identifiant inexistant](screenshots/s09-article-introuvable.png)
+
 ### Session 10
 
 Back-office des catégories et des tags, messages de validation en français, pages 404 et 503 dans le layout du site.
@@ -160,26 +207,44 @@ Back-office des catégories et des tags, messages de validation en français, pa
 ![Formulaire de catégorie envoyé vide, avec les messages de validation en français](screenshots/s10-validation.png)
 
 ![Page 404 du site pour une adresse inconnue](screenshots/s10-404.png)
+
 ### Session 11
 
 ![Barre de navigation d'un utilisateur connecté, avec le message « Vous êtes connecté. »](screenshots/s11-connexion.png)
 
 ![Page 403 quand un auteur ouvre la modification de l'article d'un autre auteur](screenshots/s11-interdit.png)
+
 ### Session 12
 
 ![Page 403 « Réservé aux administrateurs. » pour un compte auteur sur /admin/tags](screenshots/s12-admin-interdit.png)
 
 ![Barre de navigation d'un compte auteur, sans les liens Catégories et Tags](screenshots/s12-menu-auteur.png)
+
 ### Session 13
 
 ![Postman : réponse JSON de GET /api/posts?per_page=2, avec data, links et meta](screenshots/s13-postman-liste.png)
 
 ![Postman : réponse 422 de GET /api/posts?per_page=500, avec le message en français](screenshots/s13-postman-422.png)
+
 ### Session 14
 
 ![Postman : POST /api/posts avec un jeton Bearer, onglet Body, réponse 201 Created](screenshots/s14-postman-201.png)
 
 ![Postman : PUT sur l'article d'un autre auteur, réponse 403](screenshots/s14-postman-403.png)
+
+## Choix d'architecture
+
+### Pourquoi les écritures de l'API passent par PostPolicy
+
+L'API et le site utilisent la même PostPolicy, comme ça la règle sur qui peut modifier un article est écrite à un seul endroit.
+
+### Pourquoi preventLazyLoading est activé
+
+preventLazyLoading est activé pour voir tout de suite quand j'oublie with(), sinon le site fait trop de requêtes sans que je m'en rende compte.
+
+### Pourquoi l'API utilise des jetons et non la session
+
+L'API utilise des jetons parce qu'un client comme Postman n'a pas de cookie de session.
 
 ## Comparaison avec le starter kit Livewire
 
