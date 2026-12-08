@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -31,11 +30,17 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Get the posts created by this user.
+     */
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class);
     }
 
+    /**
+     * Determine whether the user is an administrator.
+     */
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
