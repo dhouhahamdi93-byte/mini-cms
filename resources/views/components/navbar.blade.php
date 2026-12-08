@@ -16,6 +16,12 @@
             </x-nav-link>
         @endcan
 
+        @can('manage-tags')
+            <x-nav-link to="admin.tags.index" match="admin.tags.*">
+                Tags
+            </x-nav-link>
+        @endcan
+
         <div class="ml-auto flex flex-wrap items-center gap-2">
 
             @auth
