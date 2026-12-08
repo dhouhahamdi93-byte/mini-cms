@@ -232,6 +232,12 @@ Back-office des catégories et des tags, messages de validation en français, pa
 
 ![Postman : PUT sur l'article d'un autre auteur, réponse 403](screenshots/s14-postman-403.png)
 
+### Session 15
+
+![Postman : réponse JSON de GET /api/tags, avec data et posts_count pour chaque tag](screenshots/s15-postman-tags.png)
+
+![Postman : réponse 404 pour un tag inconnu, avec la clé message](screenshots/s15-postman-tag-404.png)
+
 ## Choix d'architecture
 
 ### Pourquoi les écritures de l'API passent par PostPolicy
